@@ -1,0 +1,63 @@
+<%- include('../partials/head', { title: 'Support - MengskMart' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-lg mx-auto px-4 py-12">
+      <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert bg-primary text-primary-content mb-6"><%= success %></div>
+      <% } %>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error mb-6"><%= error %></div>
+      <% } %>
+
+      <div class="card bg-base-200">
+        <div class="card-body">
+          <div class="text-center mb-4">
+            <div class="inline-flex items-center justify-center w-12 h-12 bg-primary/10 rounded-full mb-3">
+              <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <h1 class="text-xl font-bold">Contact Support</h1>
+            <p class="text-sm text-base-content/60">Welcome to the support page!</p>
+          </div>
+
+          <form action="/support" method="POST" class="space-y-4">
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-medium">Full Name</span>
+              </label>
+              <input type="text" name="name" placeholder="Your name" class="input input-bordered w-full" required>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-medium">Email</span>
+              </label>
+              <input type="email" name="email" placeholder="your@email.com" class="input input-bordered w-full" required>
+            </div>
+
+            <div class="form-control">
+              <label class="label">
+                <span class="label-text font-medium">Message</span>
+              </label>
+              <textarea name="message" placeholder="How can we help you?" class="textarea textarea-bordered w-full resize-none" rows="4" required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full">Send Message</button>
+          </form>
+
+          <p class="text-xs text-center text-base-content/50 mt-4">
+            Need immediate help? Use the chat widget in the bottom right corner.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+    <%- include('../partials/chat-widget') %>
+</body>
+</html>

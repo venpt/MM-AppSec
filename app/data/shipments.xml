@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<shipments>
+  <shipment>
+    <tracking>#MM-K7XZ9-P3TM2-Q8TN4-R5KW6</tracking>
+    <customer>Lee Young-ho</customer>
+    <address>
+      <street>Gangnam Street, Apt TT</street>
+      <city>Seoul</city>
+      <state>SK</state>
+      <postal>06311</postal>
+      <country>South Korea</country>
+    </address>
+    <product>x1 Greenblain 2TB NVMe Gen4 SSD</product>
+    <status>Delivered</status>
+    <ordered>2026-03-05</ordered>
+    <estimated>2026-03-08</estimated>
+  </shipment>
+  <shipment>
+    <tracking>#MM-A2BT4-C6CD8-E9BF1-G3H5V</tracking>
+    <customer>Lee Young-ho</customer>
+    <address>
+      <street>Gangnam Street, Apt TT</street>
+      <city>Seoul</city>
+      <state>SK</state>
+      <postal>06311</postal>
+      <country>South Korea</country>
+    </address>
+    <product>x2 Pro Ergo Wireless Mouse, x1 Braided HDMI 2.1 Cable (2m)</product>
+    <status>Shipped</status>
+    <ordered>2026-03-09</ordered>
+    <estimated>2026-03-12</estimated>
+  </shipment>
+  <shipment>
+    <tracking>#MM-J8PK2-LZ4M6-N95P1-Q35R7</tracking>
+    <customer>Lee Young-ho</customer>
+    <address>
+      <street>Gangnam Street, Apt TT</street>
+      <city>Seoul</city>
+      <state>SK</state>
+      <postal>06311</postal>
+      <country>South Korea</country>
+    </address>
+    <product>x1 StreamPro 1080p Webcam</product>
+    <status>Processing</status>
+    <ordered>2026-03-10</ordered>
+    <estimated>2026-03-14</estimated>
+  </shipment>
+  <shipment>
+    <tracking>#MM-T5ZU7-VB9W2-X4MY6-Z8FA1</tracking>
+    <customer>Lee Young-ho</customer>
+    <address>
+      <street>Gangnam Street, Apt TT</street>
+      <city>Seoul</city>
+      <state>SK</state>
+      <postal>06311</postal>
+      <country>South Korea</country>
+    </address>
+    <product>x3 Wired Optical Mouse</product>
+    <status>Out for Delivery</status>
+    <ordered>2026-03-08</ordered>
+    <estimated>2026-03-11</estimated>
+  </shipment>
+</shipments>

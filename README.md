@@ -1,0 +1,16 @@
+### MengskMart
+
+A vulnerable e-commerce web app built to function as an application security training ground. It mirrors a real online store with customer accounts, seller and admin dashboards, product catalog, cart/checkout, blog, support chat, and file uploads.
+
+Under the hood it hides a set of web vulnerabilities to find which can range from straight forward reflected XSS, all the way up to multi-step exploit chains like postMessage type confusion that escalates into 2-click session hijacking.
+
+Tech stack: Node / Express, EJS, PostgreSQL, Docker Compose (app + DB + sandboxed file server).
+
+#### Setup
+```bash
+git clone https://github.com/venpt/MM-AppSec.git
+cd MM-AppSec
+docker compose up --build
+```
+
+Enjoy~

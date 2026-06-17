@@ -1,0 +1,147 @@
+<header class="bg-base-200 border-b border-base-content/10 sticky top-0 z-50">
+  <nav class="max-w-7xl mx-auto px-4 py-3">
+    <div class="flex items-center gap-6">
+      <a href="/" class="hover:opacity-80 transition-opacity shrink-0">
+        <span class="font-semibold tracking-tight text-xl text-primary">MengskMart</span>
+      </a>
+
+      <% if (typeof searchQuery !== 'undefined') { %>
+      <form class="flex-1 max-w-md" action="/" method="GET">
+        <div class="relative">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-base-content/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+          </svg>
+          <input
+            type="text"
+            name="q"
+            placeholder="Search products..."
+            class="input input-bordered input-sm w-full pl-9"
+            value="<%= searchQuery %>"
+          >
+          <% if (typeof sortBy !== 'undefined' && sortBy !== 'newest') { %>
+          <input type="hidden" name="sort" value="<%= sortBy %>">
+          <% } %>
+        </div>
+      </form>
+      <% } %>
+
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle" onclick="toggleTheme()">
+          <svg id="sun-icon" class="size-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <svg id="moon-icon" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+
+        <% if (!seller) { %>
+        <div class="relative">
+          <div class="indicator">
+            <button class="btn btn-ghost btn-sm btn-circle" onclick="toggleCartDropdown()">
+              <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+              </svg>
+            </button>
+            <span id="cart-count-badge" class="badge badge-xs badge-primary indicator-item hidden">0</span>
+          </div>
+
+          <div id="cart-dropdown" class="absolute right-0 top-full mt-2 w-80 bg-base-100 border border-base-300 rounded-lg shadow-lg z-50 hidden">
+            <div class="p-3 border-b border-base-300 flex justify-between items-center">
+              <h3 class="font-semibold">Shopping Cart</h3>
+              <button class="btn btn-ghost btn-xs btn-circle" onclick="toggleCartDropdown()">
+                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div id="cart-items" class="max-h-64 overflow-y-auto">
+              <p class="p-4 text-center text-base-content/60">Your cart is empty</p>
+            </div>
+
+            <div id="cart-footer" class="p-3 border-t border-base-300 space-y-2 hidden">
+              <div class="flex gap-1">
+                <input type="text" id="coupon-input" placeholder="Coupon code" class="input input-bordered input-xs flex-1 min-w-0">
+                <button onclick="applyCoupon()" class="btn btn-primary btn-xs">Apply</button>
+              </div>
+              <div id="coupon-status" class="text-xs hidden"></div>
+              <div class="flex justify-between font-semibold">
+                <span>Total:</span>
+                <span id="cart-total" class="text-primary">$0.00</span>
+              </div>
+              <div id="discount-row" class="flex justify-between text-xs hidden">
+                <span>Discount:</span>
+                <span id="discount-amount" class="text-primary">-$0.00</span>
+              </div>
+              <button id="purchase-btn" class="btn btn-primary btn-sm w-full" onclick="handlePurchase()">
+                <% if (customer) { %>
+                Purchase
+                <% } else { %>
+                Login to Purchase
+                <% } %>
+              </button>
+            </div>
+          </div>
+        </div>
+        <% } %>
+
+        <div class="relative">
+          <button class="btn btn-ghost btn-sm" onclick="toggleLoginDropdown()">
+            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+            <% if (customer) { %>
+            <div class="hidden sm:inline-block relative">
+              <span><%= customer.username %></span>
+              <span id="customer-balance" class="absolute top-full right-0 font-semibold text-primary whitespace-nowrap" style="font-size: 0.675rem;">$<%= Number(customer.balance).toFixed(2) %></span>
+            </div>
+            <% } else if (seller) { %>
+            <span class="hidden sm:inline"><%= seller.merchant_key %></span>
+            <% } else { %>
+            <span class="hidden sm:inline">Account</span>
+            <% } %>
+            <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div id="login-dropdown" class="absolute right-0 mt-2 w-40 bg-base-100 border border-base-300 rounded-lg shadow-lg p-2 z-50 hidden">
+            <% if (customer) { %>
+            <p class="text-xs text-base-content/60 px-2 py-1">Signed in as customer</p>
+            <div class="border-b border-base-300 my-1"></div>
+            <a href="/customer/profile" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Profile</a>
+            <a href="/membership-lounge" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Membership Lounge</a>
+            <a href="/tracking" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Track Shipment</a>
+            <a href="/support" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Support</a>
+            <a href="/blog" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Blog</a>
+            <a href="/careers" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Careers</a>
+            <a href="/about" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">About</a>
+            <a href="/logout" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Logout</a>
+            <% } else if (seller) { %>
+            <p class="text-xs text-base-content/60 px-2 py-1">Signed in as seller</p>
+            <div class="border-b border-base-300 my-1"></div>
+            <a href="/seller/dashboard" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Dashboard</a>
+            <a href="/tracking" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Track Shipment</a>
+            <a href="/support" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Support</a>
+            <a href="/blog" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Blog</a>
+            <a href="/careers" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Careers</a>
+            <a href="/about" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">About</a>
+            <a href="/logout" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Logout</a>
+            <% } else { %>
+            <p class="text-xs text-base-content/60 px-2 py-1">Sign in as:</p>
+            <a href="/customer/login" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Customer</a>
+            <a href="/seller/login" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Seller</a>
+            <div class="border-b border-base-300 my-1"></div>
+            <a href="/tracking" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Track Shipment</a>
+            <a href="/support" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Support</a>
+            <a href="/blog" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Blog</a>
+            <a href="/careers" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Careers</a>
+            <a href="/about" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">About</a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>

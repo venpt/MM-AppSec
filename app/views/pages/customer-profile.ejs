@@ -1,0 +1,206 @@
+<%- include('../partials/head', { title: 'Profile - MengskMart' }) %>
+    <%- include('../partials/header', { searchQuery: undefined }) %>
+
+    <main class="max-w-3xl mx-auto px-4 py-8">
+      <a href="/" class="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-primary mb-6">
+        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to store
+      </a>
+
+      <h1 class="font-semibold mb-1">My Profile</h1>
+      <p class="text-base-content/60 mb-6">Manage your account information and settings.</p>
+
+      <div class="border-b border-base-300 mb-6">
+        <div class="flex flex-wrap gap-x-[6px]">
+          <button id="tab-btn-overview" onclick="showTab('overview')" class="px-2 py-2 text-sm font-medium border-b-2 border-primary text-primary">Overview</button>
+          <button id="tab-btn-shipping" onclick="showTab('shipping')" class="px-2 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">Shipping</button>
+          <button id="tab-btn-wishlist" onclick="showTab('wishlist')" class="px-2 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">Wishlist</button>
+          <button id="tab-btn-gift-cards" onclick="showTab('gift-cards')" class="px-2 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">Redeem Gift Cards</button>
+          <button id="tab-btn-orders" onclick="showTab('orders')" class="px-2 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">Order History</button>
+          <button id="tab-btn-password" onclick="showTab('password')" class="px-2 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">Change Password</button>
+          <button id="tab-btn-danger" onclick="showTab('danger')" class="px-2 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">Danger Zone</button>
+        </div>
+      </div>
+
+      <div id="tab-overview">
+        <div class="grid sm:grid-cols-2 gap-4 mb-4">
+          <div class="bg-base-200 rounded-lg p-4 space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Username</p>
+            <p class="font-semibold"><%= customer.username %></p>
+          </div>
+          <div class="bg-base-200 rounded-lg p-4 space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Full Name</p>
+            <p class="font-semibold"><%= customer.name %></p>
+          </div>
+          <div class="bg-base-200 rounded-lg p-4 space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Balance</p>
+            <p class="font-semibold text-primary">$<%= Number(customer.balance).toFixed(2) %></p>
+          </div>
+          <div class="bg-base-200 rounded-lg p-4 space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Member Since</p>
+            <p class="font-semibold"><%= new Date(customer.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mb-4">
+          <div class="bg-base-200 rounded-lg p-4 text-center space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Orders Placed</p>
+            <p class="font-semibold"><%= stats.order_count %></p>
+          </div>
+          <div class="bg-base-200 rounded-lg p-4 text-center space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Total Spent</p>
+            <p class="font-semibold text-primary">$<%= Number(stats.total_spent).toFixed(2) %></p>
+          </div>
+          <div class="bg-base-200 rounded-lg p-4 text-center space-y-1">
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Comments Posted</p>
+            <p class="font-semibold"><%= stats.comment_count %></p>
+          </div>
+        </div>
+
+        <div class="bg-base-200 rounded-lg p-4" id="membership-frame">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-xs text-base-content/50 uppercase tracking-wide">Membership Status</p>
+              <p class="font-semibold" id="membership-status">Loading...</p>
+              <p class="text-xs text-base-content/60" id="membership-expires"></p>
+            </div>
+            <button id="membership-trial-btn" onclick="startMembershipTrial()" class="btn btn-primary btn-sm hidden">Start Free Trial</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-shipping" class="hidden">
+        <div class="max-w-md">
+          <form id="shipping-address-form" class="space-y-4">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div class="form-control">
+                <label class="label"><span class="label-text">Recipient Name</span></label>
+                <input type="text" name="shipping_name" id="shipping_name" class="input input-bordered" placeholder="Full name" value="<%= customer.shipping_name || '' %>">
+              </div>
+              <div class="form-control">
+                <label class="label"><span class="label-text">Phone (optional)</span></label>
+                <input type="text" name="shipping_phone" id="shipping_phone" class="input input-bordered" placeholder="Phone number">
+              </div>
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">Street Address</span></label>
+              <input type="text" name="shipping_address" id="shipping_address" class="input input-bordered" placeholder="123 Main St, Apt 4" value="<%= customer.shipping_address || '' %>">
+            </div>
+            <div class="grid sm:grid-cols-3 gap-4">
+              <div class="form-control">
+                <label class="label"><span class="label-text">City</span></label>
+                <input type="text" name="shipping_city" id="shipping_city" class="input input-bordered" placeholder="City" value="<%= customer.shipping_city || '' %>">
+              </div>
+              <div class="form-control">
+                <label class="label"><span class="label-text">State</span></label>
+                <input type="text" name="shipping_state" id="shipping_state" class="input input-bordered" placeholder="State" value="<%= customer.shipping_state || '' %>">
+              </div>
+              <div class="form-control">
+                <label class="label"><span class="label-text">Postal Code</span></label>
+                <input type="text" name="shipping_postal" id="shipping_postal" class="input input-bordered" placeholder="12345" value="<%= customer.shipping_postal || '' %>">
+              </div>
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">Country</span></label>
+              <input type="text" name="shipping_country" id="shipping_country" class="input input-bordered" placeholder="Country" value="<%= customer.shipping_country || '' %>">
+            </div>
+            <button type="submit" class="btn btn-primary">Save Address</button>
+            <span id="address-save-status" class="text-sm ml-2"></span>
+          </form>
+        </div>
+      </div>
+
+      <div id="tab-wishlist" class="hidden">
+        <div id="profile-wishlist">
+          <p class="text-center text-base-content/60 py-8">Loading wishlist...</p>
+        </div>
+      </div>
+
+      <div id="tab-gift-cards" class="hidden">
+        <div class="max-w-md mx-auto text-center">
+          <p class="text-base-content/60 mb-4">Enter your gift card code to add store credit to your balance.</p>
+          <div class="flex gap-2">
+            <input type="text" id="gift-card-code-input" placeholder="XXXX-XXXX-XXXX-XXXX" class="input input-bordered flex-1 font-mono uppercase" maxlength="19">
+            <button onclick="claimGiftCard()" class="btn btn-primary">Claim Gift Card</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-orders" class="hidden">
+        <div id="profile-order-list">
+          <p class="text-center text-base-content/60 py-8">Loading orders...</p>
+        </div>
+      </div>
+
+      <div id="tab-password" class="hidden">
+        <div class="max-w-md">
+          <div id="password-message" class="alert mb-4 text-sm hidden"></div>
+          <form id="change-password-form" class="space-y-4">
+            <input type="hidden" name="username" id="passwordUsername" value="<%= customer.username %>">
+            <div class="form-control">
+              <label class="label"><span class="label-text">Current Password</span></label>
+              <input type="password" name="currentPassword" id="currentPassword" class="input input-bordered" required>
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">New Password</span></label>
+              <input type="password" name="newPassword" id="newPassword" class="input input-bordered" required>
+            </div>
+            <div class="form-control">
+              <label class="label"><span class="label-text">Confirm New Password</span></label>
+              <input type="password" name="confirmPassword" id="confirmPassword" class="input input-bordered" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Change Password</button>
+          </form>
+        </div>
+      </div>
+
+      <div id="tab-danger" class="hidden">
+        <div class="space-y-4">
+          <div class="border border-base-300 rounded-lg p-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-medium">Download Your Data</h3>
+                <p class="text-sm text-base-content/60">Export your profile and order history.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select id="export-format" class="select select-bordered select-sm">
+                  <option value="json">JSON</option>
+                  <option value="txt">TXT</option>
+                </select>
+                <button onclick="generateExport()" class="btn btn-sm btn-outline">Generate</button>
+              </div>
+            </div>
+            <div id="export-status" class="hidden mt-3 pt-3 border-t border-base-300">
+              <div class="flex items-center justify-between">
+                <span id="export-message" class="text-sm text-primary"></span>
+                <button id="export-download-btn" onclick="downloadExport()" class="btn btn-sm btn-primary">Download</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="border border-red-500/30 rounded-lg p-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-medium text-red-500">Delete Account</h3>
+              <p class="text-sm text-base-content/60">Permanently delete your account and all data.</p>
+            </div>
+            <button onclick="deleteAccount()" class="btn btn-sm btn-outline border-red-500 text-red-500 hover:bg-red-500 hover:text-white hover:border-red-500">Delete</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script>
+    window.currentCustomer = <%- safeJSON(customer) %>;
+  </script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+    <script src="/js/profile.js" defer></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

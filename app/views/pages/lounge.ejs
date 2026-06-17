@@ -1,0 +1,257 @@
+<%- include('../partials/head', { title: 'Membership Lounge - MengskMart' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+      <% if (hasAccess) { %>
+        <div class="text-center mb-8">
+          <h1 class="text-4xl font-bold mb-4 text-primary">Welcome to the Membership Lounge</h1>
+          <p class="text-lg text-base-content/70">Enjoy your exclusive member benefits.</p>
+        </div>
+
+        <div class="flex gap-2 mb-6 border-b border-base-300">
+          <button id="tab-btn-lounge" onclick="showLoungeTab('lounge')" class="px-4 py-2 font-medium border-b-2 border-primary text-primary transition-colors">
+            Lounge
+          </button>
+          <button id="tab-btn-chat" onclick="showLoungeTab('chat')" class="px-4 py-2 font-medium border-b-2 border-transparent text-base-content/60 hover:text-base-content transition-colors">
+            Rank Chat
+          </button>
+        </div>
+
+        <div id="tab-lounge">
+          <div class="bg-base-200 rounded-lg p-6 mb-6">
+            <div class="flex items-center justify-between mb-2">
+              <div>
+                <p class="text-xs text-base-content/50 uppercase tracking-wide">Current Rank</p>
+                <p class="font-semibold text-lg"><%= currentRank.name %></p>
+              </div>
+              <% if (nextRank) { %>
+              <div class="text-right">
+                <p class="text-xs text-base-content/50 uppercase tracking-wide">Next Rank</p>
+                <p class="font-semibold text-lg"><%= nextRank.name %></p>
+              </div>
+              <% } %>
+            </div>
+
+            <div class="mt-4">
+              <%
+                const maxPoints = nextRank ? nextRank.threshold : currentRank.threshold;
+                const progressPercent = nextRank ? Math.min((points / nextRank.threshold) * 100, 100) : 100;
+              %>
+              <div class="relative h-8 bg-base-300 rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full transition-all duration-500"
+                    style="width: <%= progressPercent %>%"></div>
+                <div class="absolute inset-0 flex items-center justify-center">
+                  <span class="text-sm font-bold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
+                    <%= points %>/<%= maxPoints %>
+                  </span>
+                </div>
+              </div>
+              <% if (nextRank) { %>
+              <p class="text-xs text-base-content/60 mt-2 text-center"><%= nextRank.threshold - points %> points until <%= nextRank.name %></p>
+              <% } else { %>
+              <p class="text-xs text-base-content/60 mt-2 text-center">You've reached the highest rank!</p>
+              <% } %>
+            </div>
+          </div>
+
+          <div class="bg-base-200 rounded-lg p-6 mb-6">
+            <h2 class="font-semibold text-lg mb-4">Rank-Up Rewards</h2>
+            <p class="text-sm text-base-content/60 mb-4">Earn gift cards when you reach new ranks!</p>
+            <div class="space-y-3">
+              <%
+                const currentRankIndex = ranks.findIndex(r => r.name === currentRank.name);
+                const claimedRanks = giftCards.map(gc => gc.rank_achieved);
+              %>
+              <% Object.entries(rankRewards).forEach(([rankName, amount]) => {
+                const rankIndex = ranks.findIndex(r => r.name === rankName);
+                const hasReached = currentRankIndex >= rankIndex;
+                const hasClaimed = claimedRanks.includes(rankName);
+                const claimedCard = giftCards.find(gc => gc.rank_achieved === rankName);
+              %>
+              <div class="flex items-center justify-between p-3 bg-base-100 rounded-lg border border-base-300">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-full flex items-center justify-center <%= hasReached ? 'bg-primary text-primary-content' : 'bg-base-300 text-base-content/40' %>">
+                    <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-medium"><%= rankName %></p>
+                    <p class="text-sm text-base-content/60">$<%= amount %> gift card</p>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <% if (!hasReached) { %>
+                    <span class="text-xs text-base-content/50 flex items-center gap-1">
+                      <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                      </svg>
+                      Locked
+                    </span>
+                  <% } else if (!hasClaimed) { %>
+                    <button onclick="claimRankReward('<%= rankName %>')" class="btn btn-primary btn-sm">
+                      Claim
+                    </button>
+                  <% } else { %>
+                    <code class="text-xs bg-base-300 px-2 py-1 rounded font-mono <%= claimedCard.is_used ? 'line-through text-base-content/40' : 'text-primary' %>"><%= claimedCard.code %></code>
+                  <% } %>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div class="bg-base-200 rounded-lg p-6">
+              <h2 class="font-semibold text-lg mb-4">How to Earn Points</h2>
+              <div class="space-y-2">
+                <div>
+                  <p class="font-medium">First Comment</p>
+                  <p class="text-sm text-base-content/60">+10 XP per product</p>
+                </div>
+                <div>
+                  <p class="font-medium">Purchases</p>
+                  <p class="text-sm text-base-content/60">+25 XP per $1 spent</p>
+                </div>
+              </div>
+
+              <div class="border-t border-base-300 mt-4 pt-4">
+                <h3 class="font-medium text-sm mb-2">Rank Thresholds</h3>
+                <div class="space-y-1 text-sm">
+                  <% ranks.forEach(rank => { %>
+                  <div class="flex justify-between text-base-content/70">
+                    <span><%= rank.name %></span>
+                    <span><%= rank.threshold.toLocaleString() %> XP</span>
+                  </div>
+                  <% }) %>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-base-200 rounded-lg p-6">
+              <h2 class="font-semibold text-lg mb-4">Top Members</h2>
+              <div class="space-y-2">
+                <% if (leaderboard && leaderboard.length > 0) { %>
+                  <% leaderboard.forEach((user, index) => { %>
+                  <div class="flex items-center gap-3 p-2 rounded-lg <%= index < 3 ? 'bg-base-300' : '' %>">
+                    <div class="w-6 text-center font-bold text-primary">
+                      <%= index + 1 %>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="font-medium truncate"><%= user.name %></p>
+                      <p class="text-xs text-base-content/60"><%= user.rank_name %></p>
+                    </div>
+                    <div class="text-right">
+                      <p class="font-semibold text-primary"><%= user.membership_points.toLocaleString() %></p>
+                      <p class="text-xs text-base-content/60">XP</p>
+                    </div>
+                  </div>
+                  <% }) %>
+                <% } else { %>
+                  <p class="text-center text-base-content/60 py-4">No members yet</p>
+                <% } %>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-base-200 rounded-lg p-6">
+            <h2 class="font-semibold text-lg mb-4">Exclusive Member Products</h2>
+            <% if (exclusiveProducts && exclusiveProducts.length > 0) { %>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <% exclusiveProducts.forEach(product => { %>
+              <% const canAccess = ranks.findIndex(r => r.name === currentRank.name) >= ranks.findIndex(r => r.name === product.min_rank); %>
+              <a href="<%= canAccess ? '/product/' + product.id : '#' %>" class="block bg-base-100 rounded-lg overflow-hidden border border-base-300 <%= canAccess ? 'hover:border-primary' : 'opacity-50 cursor-not-allowed' %> transition-colors">
+                <div class="aspect-square bg-base-300 relative">
+                  <% if (product.image) { %>
+                  <img src="/assets?file=/images/<%= product.image %>" alt="<%= product.name %>" class="w-full h-full object-cover">
+                  <% } %>
+                  <% if (!canAccess) { %>
+                  <div class="absolute inset-0 bg-base-300/80 flex items-center justify-center">
+                    <div class="text-center">
+                      <svg class="size-6 mx-auto text-base-content/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                      </svg>
+                      <p class="text-xs mt-1"><%= product.min_rank %></p>
+                    </div>
+                  </div>
+                  <% } %>
+                </div>
+                <div class="p-2">
+                  <p class="text-sm font-medium truncate"><%= canAccess ? product.name : '???' %></p>
+                  <p class="text-xs text-primary"><%= canAccess ? '$' + Number(product.price).toFixed(2) : '$??.??' %></p>
+                </div>
+              </a>
+              <% }) %>
+            </div>
+            <% } else { %>
+            <p class="text-center text-base-content/60 py-4">No exclusive products available yet</p>
+            <% } %>
+          </div>
+        </div>
+
+        <div id="tab-chat" class="hidden">
+          <div class="flex gap-2 mb-4 flex-wrap">
+            <% const userRankIndex = ranks.findIndex(r => r.name === currentRank.name); %>
+            <% ranks.forEach((rank, index) => { %>
+              <% if (index <= userRankIndex) { %>
+              <button onclick="selectChatRoom('<%= rank.name %>')"
+                      class="chat-room-btn px-3 py-1.5 text-sm rounded-full border transition-colors <%= index === 0 ? 'border-primary bg-primary/10 text-primary' : 'border-base-300 text-base-content/60 hover:border-primary hover:text-primary' %>"
+                      data-room="<%= rank.name %>">
+                <%= rank.name %>
+              </button>
+              <% } else { %>
+              <button disabled class="px-3 py-1.5 text-sm rounded-full border border-base-300 text-base-content/30 cursor-not-allowed flex items-center gap-1">
+                <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                </svg>
+                <%= rank.name %>
+              </button>
+              <% } %>
+            <% }) %>
+          </div>
+
+          <div class="bg-base-200 rounded-lg overflow-hidden">
+            <div class="p-3 border-b border-base-300 flex items-center justify-between">
+              <h3 class="font-medium" id="chat-room-title">Bronze Mouse Chat</h3>
+              <button onclick="loadChatMessages()" class="btn btn-ghost btn-xs">
+                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                </svg>
+              </button>
+            </div>
+
+            <div id="rank-chat-messages" class="h-80 overflow-y-auto p-4 space-y-3">
+              <p class="text-center text-base-content/50 py-8">Loading messages...</p>
+            </div>
+
+            <div class="p-3 border-t border-base-300">
+              <form id="rank-chat-form" class="flex gap-2">
+                <input type="text" id="rank-chat-input" placeholder="Type a message..." maxlength="500" class="input input-bordered input-sm flex-1">
+                <button type="submit" class="btn btn-primary btn-sm">Send</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      <% } else { %>
+        <div class="text-center">
+          <h1 class="text-4xl font-bold mb-4">Denied</h1>
+          <p class="text-lg text-base-content/70">Only members allowed.</p>
+        </div>
+      <% } %>
+    </main>
+  </div>
+
+  <script>
+    window.LOUNGE_DATA = {
+      ranks: <%- safeJSON(ranks) %>,
+      currentRankIndex: <%= ranks.findIndex(r => r.name === currentRank.name) %>
+    };
+  </script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/lounge.js"></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

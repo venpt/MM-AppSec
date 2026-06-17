@@ -1,0 +1,108 @@
+<%- include('../partials/head', { title: 'Admin Dashboard - MengskMart' }) %>
+    <%- include('../partials/header', { searchQuery: undefined }) %>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold">Admin Dashboard</h1>
+        <p class="text-base-content/60">Welcome back!</p>
+      </div>
+
+      <div class="bg-base-200 rounded-lg p-6 mb-6">
+        <h2 class="font-semibold text-lg mb-4">Admin Actions</h2>
+        <div class="grid md:grid-cols-2 gap-4">
+          <button class="btn btn-outline">View All Users</button>
+          <button class="btn btn-outline">View All Orders</button>
+          <button class="btn btn-outline">View All Products</button>
+          <button class="btn btn-outline">System Settings</button>
+        </div>
+      </div>
+
+      <div class="bg-base-200 rounded-lg p-6">
+        <h2 class="font-semibold text-lg mb-4">Seller Management</h2>
+        <div id="sellers-loading" class="text-base-content/60">Loading sellers...</div>
+        <div id="sellers-error" class="alert alert-error hidden"></div>
+        <table id="sellers-table" class="table w-full hidden">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Merchant Key</th>
+              <th>Type</th>
+              <th>Created</th>
+              <th class="text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="sellers-body"></tbody>
+        </table>
+      </div>
+    </main>
+
+    <script>
+      function escapeHTML(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
+      }
+
+      async function loadSellers() {
+        try {
+          const res = await fetch('/admin/sellers');
+          if (!res.ok) throw new Error('Failed to load sellers');
+          const data = await res.json();
+
+          document.getElementById('sellers-loading').classList.add('hidden');
+          document.getElementById('sellers-table').classList.remove('hidden');
+
+          const tbody = document.getElementById('sellers-body');
+          tbody.innerHTML = data.sellers.map(seller => `
+            <tr>
+              <td>${seller.id}</td>
+              <td><code>${escapeHTML(seller.merchant_key)}</code></td>
+              <td>${seller.is_trial ? 'Trial' : 'Verified'}</td>
+              <td>${new Date(seller.created_at).toLocaleDateString()}</td>
+              <td>
+                <div class="flex gap-2 justify-center">
+                  <button class="btn btn-sm ${seller.is_trial ? 'btn-primary' : 'btn-disabled'}"
+                    ${seller.is_trial ? `onclick="upgradeSeller(${seller.id})"` : 'disabled'}>Upgrade</button>
+                  <button class="btn btn-sm btn-error" onclick="deleteSeller(${seller.id})">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        } catch (err) {
+          document.getElementById('sellers-loading').classList.add('hidden');
+          document.getElementById('sellers-error').textContent = err.message;
+          document.getElementById('sellers-error').classList.remove('hidden');
+        }
+      }
+
+      async function upgradeSeller(id) {
+        try {
+          const res = await fetch(`/admin/sellers/${id}/upgrade`, { method: 'POST' });
+          if (!res.ok) throw new Error('Failed to upgrade seller');
+          loadSellers();
+        } catch (err) {
+          alert('Error: ' + err.message);
+        }
+      }
+
+      async function deleteSeller(id) {
+        try {
+          const res = await fetch(`/admin/sellers/${id}/delete`, { method: 'POST' });
+          if (!res.ok) throw new Error('Failed to delete seller');
+          loadSellers();
+        } catch (err) {
+          alert('Error: ' + err.message);
+        }
+      }
+
+      loadSellers();
+    </script>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+</body>
+</html>

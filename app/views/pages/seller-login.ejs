@@ -1,0 +1,55 @@
+<%- include('../partials/head', { title: 'Seller Portal - MengskMart' }) %>
+    <%- include('../partials/header', { searchQuery: undefined }) %>
+
+    <main class="max-w-md mx-auto px-4 py-12">
+      <a href="/" class="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-primary mb-6">
+        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to store
+      </a>
+
+      <h1 class="text-2xl font-bold mb-2">Seller Portal</h1>
+      <p class="text-base-content/60 mb-6">Sign in to manage your products and view sales.</p>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error mb-4 text-sm">
+        <%= error %>
+      </div>
+      <% } %>
+
+      <form class="space-y-4" action="/seller/login" method="POST">
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Merchant Key</span>
+          </label>
+          <input type="text" name="merchant_key" class="input input-bordered">
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Password</span>
+          </label>
+          <input type="password" name="password" class="input input-bordered">
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">Sign In</button>
+      </form>
+
+      <p class="text-center text-sm text-base-content/60 mt-6">
+        Want to sell on MengskMart? Request a trial account via <span class="text-primary cursor-pointer hover:underline" onclick="toggleChatWidget()">live chat</span>.
+      </p>
+    </main>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script>
+    window.currentCustomer = <%- safeJSON(customer) %>;
+  </script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

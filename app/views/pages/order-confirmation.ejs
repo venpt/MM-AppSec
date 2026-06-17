@@ -1,0 +1,109 @@
+<%- include('../partials/head', { title: 'Order Confirmation - MengskMart' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-2xl mx-auto px-4 py-12">
+      <% if (success && order) { %>
+        <div class="text-center mb-8">
+          <h1 class="text-2xl font-bold mb-2">Order Confirmed!</h1>
+          <p class="text-base-content/60">Thank you for your purchase</p>
+        </div>
+
+        <div class="card bg-base-200 mb-6">
+          <div class="card-body">
+            <h2 class="card-title text-lg mb-4">Order Summary</h2>
+
+            <div class="space-y-3">
+              <% order.items.forEach(item => { %>
+                <div class="flex justify-between items-center">
+                  <span>
+                    <span class="font-medium"><%= item.name %></span>
+                    <span class="text-base-content/60 text-sm ml-2">x<%= item.quantity %></span>
+                  </span>
+                  <span>$<%= (item.price * item.quantity).toFixed(2) %></span>
+                </div>
+              <% }); %>
+            </div>
+
+            <div class="divider my-2"></div>
+
+            <div class="space-y-1 text-sm">
+              <div class="flex justify-between">
+                <span>Subtotal</span>
+                <span>$<%= order.subtotal %></span>
+              </div>
+              <% if (parseFloat(order.discount) > 0) { %>
+                <div class="flex justify-between">
+                  <span>Discount</span>
+                  <span class="text-primary">-$<%= order.discount %></span>
+                </div>
+              <% } %>
+              <div class="flex justify-between font-bold text-base pt-2">
+                <span>Total Paid</span>
+                <span>$<%= order.total %></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-base-200 mb-6">
+          <div class="card-body">
+            <div class="flex justify-between items-center">
+              <span class="font-bold">Points Earned</span>
+              <span class="text-primary font-medium">+<%= order.pointsEarned %> XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-base-200 mb-6">
+          <div class="card-body">
+            <h2 class="card-title text-lg mb-2">Tracking Information</h2>
+            <div class="flex items-center gap-2">
+              <a href="/tracking/<%= encodeURIComponent(order.tracking) %>" class="link link-primary font-mono"><%= order.tracking %></a>
+            </div>
+          </div>
+        </div>
+
+        <% if (order.giftCards && order.giftCards.length > 0) { %>
+          <div class="card bg-base-200 mb-6">
+            <div class="card-body">
+              <h2 class="card-title text-lg mb-2">Gift Cards</h2>
+              <div class="space-y-2">
+                <% order.giftCards.forEach(gc => { %>
+                  <div class="flex justify-between items-center bg-base-100 p-3 rounded-lg">
+                    <code class="font-mono text-sm"><%= gc.code %></code>
+                    <span class="badge badge-primary">$<%= Number(gc.amount).toFixed(2) %></span>
+                  </div>
+                <% }); %>
+              </div>
+            </div>
+          </div>
+        <% } %>
+
+        <div class="text-center">
+          <a href="/" class="btn btn-primary">Continue Shopping</a>
+        </div>
+
+      <% } else { %>
+        <div class="text-center py-12">
+          <h1 class="text-2xl font-bold mb-2">Order Failed</h1>
+          <p class="text-base-content/60 mb-6"><%= error || 'Something went wrong' %></p>
+          <a href="/" class="btn btn-primary">Back to Shop</a>
+        </div>
+      <% } %>
+    </main>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <% if (success) { %>
+  <script>
+    localStorage.removeItem('cart');
+    const balanceEl = document.getElementById('customer-balance');
+    if (balanceEl) {
+      balanceEl.textContent = '$<%= order.newBalance %>';
+    }
+  </script>
+  <% } %>
+</body>
+</html>

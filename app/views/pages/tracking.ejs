@@ -1,0 +1,120 @@
+<%- include('../partials/head', { title: 'Track Shipment - MengskMart' }) %>
+    <%- include('../partials/header', { searchQuery: undefined }) %>
+
+    <main class="max-w-2xl mx-auto px-4 py-8">
+      <a href="/" class="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-primary mb-6">
+        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to store
+      </a>
+
+      <h1 class="font-semibold mb-1">Track Your Shipment</h1>
+      <p class="text-base-content/60 mb-6">Enter your tracking number to check the status of your order.</p>
+
+      <div class="max-w-lg">
+        <% if (error) { %>
+        <div class="alert alert-error mb-4">
+          <span><%- error %></span>
+        </div>
+        <% } %>
+
+        <form action="/tracking" method="GET" class="mb-8" onsubmit="return handleTrackingSubmit(event)">
+          <div class="flex gap-2">
+            <input
+              type="text"
+              id="tracking-input"
+              name="number"
+              placeholder="#MM-XXXXX-XXXXX-XXXXX-XXXXX"
+              value="<%= trackingNumber %>"
+              class="input input-bordered flex-1 font-mono"
+              required
+            >
+            <button type="submit" class="btn btn-primary">Track</button>
+          </div>
+        </form>
+      </div>
+
+      <% if (shipment) { %>
+      <div class="bg-base-200 rounded-lg p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="font-semibold text-lg">Shipment Details</h2>
+          <span class="badge <%= shipment.status === 'Delivered' ? 'badge-success' : shipment.status === 'Shipped' ? 'badge-info' : shipment.status === 'Out for Delivery' ? 'badge-warning' : 'badge-ghost' %>">
+            <%= shipment.status %>
+          </span>
+        </div>
+
+        <div class="border-t border-base-300 pt-4 grid sm:grid-cols-2 gap-4">
+          <div>
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Tracking Number</p>
+            <p class="font-mono font-semibold"><%= shipment.tracking %></p>
+          </div>
+          <div>
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Customer</p>
+            <p class="font-semibold"><%= shipment.customer %></p>
+          </div>
+          <% if (shipment.address && shipment.address.street) { %>
+          <div>
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Shipping Address</p>
+            <p class="font-semibold"><%= shipment.address.street %></p>
+            <p class="font-semibold"><%= shipment.address.city %><% if (shipment.address.state) { %>, <%= shipment.address.state %><% } %> <%= shipment.address.postal %></p>
+            <% if (shipment.address.country) { %><p class="font-semibold"><%= shipment.address.country %></p><% } %>
+          </div>
+          <% } %>
+          <div>
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Product</p>
+            <p class="font-semibold"><%= shipment.product %></p>
+          </div>
+          <div>
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Order Date</p>
+            <p class="font-semibold"><%= shipment.ordered %></p>
+          </div>
+          <div>
+            <p class="text-xs text-base-content/50 uppercase tracking-wide">Estimated Delivery</p>
+            <p class="font-semibold text-primary"><%= shipment.estimated %></p>
+          </div>
+        </div>
+
+        <div class="border-t border-base-300 pt-4">
+          <div class="flex justify-between text-xs text-base-content/60">
+            <span class="<%= ['Processing', 'Shipped', 'Out for Delivery', 'Delivered'].includes(shipment.status) ? 'text-primary font-semibold' : '' %>">Processing</span>
+            <span class="<%= ['Shipped', 'Out for Delivery', 'Delivered'].includes(shipment.status) ? 'text-primary font-semibold' : '' %>">Shipped</span>
+            <span class="<%= ['Out for Delivery', 'Delivered'].includes(shipment.status) ? 'text-primary font-semibold' : '' %>">Out for Delivery</span>
+            <span class="<%= shipment.status === 'Delivered' ? 'text-primary font-semibold' : '' %>">Delivered</span>
+          </div>
+          <div class="mt-2 h-2 bg-base-300 rounded-full overflow-hidden">
+            <%
+              const statusProgress = {
+                'Processing': '25%',
+                'Shipped': '50%',
+                'Out for Delivery': '75%',
+                'Delivered': '100%'
+              };
+            %>
+            <div class="h-full bg-primary transition-all" style="width: <%= statusProgress[shipment.status] || '0%' %>"></div>
+          </div>
+        </div>
+      </div>
+      <% } %>
+    </main>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <script>
+    function handleTrackingSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('tracking-input');
+      const trackingNumber = input.value.trim();
+      if (trackingNumber) {
+        window.location.href = '/tracking/' + encodeURIComponent(trackingNumber);
+      }
+      return false;
+    }
+  </script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

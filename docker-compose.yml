@@ -1,0 +1,63 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: GFatuat9%21Fazxcfw
+      POSTGRES_DB: mengsk_db
+    volumes:
+      - ./database/init:/docker-entrypoint-initdb.d
+    networks:
+      - mengsk_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d mengsk_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 40
+      start_period: 2s
+
+  fileserver:
+    build:
+      context: ./sandbox
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "4000"
+    networks:
+      - mengsk_network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:4000/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1); }).on('error', () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:3000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: app_user
+      DB_PASSWORD: t3u90TGai9!Ffafa_u9u2!
+      DB_NAME: mengsk_db
+      DB_ADMIN_USER: app_admin
+      DB_ADMIN_PASSWORD: zfhfw-aG!Fa%wta892t_ufa9"
+      SESSION_SECRET: secret_aau!8ta29!tut9a_session
+      ADMIN_ENCRYPTION_KEY: s3cr3tK3y!@#1234
+      FILESERVER_URL: http://fileserver:4000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      fileserver:
+        condition: service_healthy
+    networks:
+      - mengsk_network
+
+networks:
+  mengsk_network:

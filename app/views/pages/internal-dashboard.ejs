@@ -1,0 +1,498 @@
+<%- include('../partials/head', { title: 'Internal Dashboard - MengskMart' }) %>
+
+<header class="bg-base-200 border-b border-base-content/10">
+  <nav class="max-w-7xl mx-auto px-4 py-3">
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-2">
+        <a href="/" class="text-xl font-bold text-primary">MengskMart</a>
+        <span class="badge badge-primary badge-sm">Internal Portal</span>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle" onclick="toggleTheme()">
+          <svg id="sun-icon" class="size-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <svg id="moon-icon" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+
+        <div class="relative">
+          <button class="btn btn-ghost btn-sm" onclick="toggleLoginDropdown()">
+            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+            <span class="hidden sm:inline"><%= internal.display_name || internal.username %></span>
+            <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div id="login-dropdown" class="absolute right-0 mt-2 w-40 bg-base-100 border border-base-300 rounded-lg shadow-lg p-2 z-50 hidden">
+            <p class="text-xs text-base-content/60 px-2 py-1"><%= internal.role === 'Pending' ? 'Selecting role...' : 'Signed in as ' + internal.role %></p>
+            <div class="border-b border-base-300 my-1"></div>
+            <a href="/internal/logout" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">Dashboard</h1>
+      <p class="text-sm text-base-content/60">Manage articles, tickets, and customer data</p>
+    </div>
+  </div>
+
+  <div class="border-b border-base-300 mb-6">
+    <div class="flex gap-0">
+      <a href="/internal/dashboard?tab=articles"
+         class="px-4 py-2 text-sm font-medium border-b-2 <%= activeTab === 'articles' ? 'border-primary text-primary' : 'border-transparent text-base-content/60 hover:text-base-content' %>">
+        Articles
+      </a>
+
+      <% if (internal.role !== 'Moderator') { %>
+      <a href="/internal/dashboard?tab=tickets"
+         class="px-4 py-2 text-sm font-medium border-b-2 <%= activeTab === 'tickets' ? 'border-primary text-primary' : 'border-transparent text-base-content/60 hover:text-base-content' %> flex items-center gap-1">
+        Support Tickets
+        <span id="open-tickets-badge" class="badge badge-sm badge-error <%= tickets.filter(t => t.status === 'open').length === 0 ? 'hidden' : '' %>"><%= tickets.filter(t => t.status === 'open').length %></span>
+      </a>
+      <a href="/internal/dashboard?tab=customers"
+         class="px-4 py-2 text-sm font-medium border-b-2 <%= activeTab === 'customers' ? 'border-primary text-primary' : 'border-transparent text-base-content/60 hover:text-base-content' %>">
+        Customer Data
+      </a>
+      <% } else { %>
+      <span class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/40 cursor-not-allowed" title="Support access required">
+        Support Tickets
+      </span>
+      <span class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/40 cursor-not-allowed" title="Support access required">
+        Customer Data
+      </span>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (success) { %>
+  <div class="alert bg-primary text-primary-content mb-6">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+    </svg>
+    <span><%= success %></span>
+  </div>
+  <% } %>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error mb-6">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span><%= error %></span>
+  </div>
+  <% } %>
+
+  <% if (activeTab === 'articles') { %>
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold">Blog Articles (<%= articles.length %>)</h2>
+    <a href="/internal/article/new" class="btn btn-primary btn-sm">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+      </svg>
+      New Article
+    </a>
+  </div>
+
+  <% if (articles.length === 0) { %>
+  <div class="text-center py-12 bg-base-200 rounded-lg">
+    <svg class="w-16 h-16 mx-auto text-base-content/30 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path>
+    </svg>
+    <p class="text-base-content/60 mb-4">No articles yet</p>
+    <a href="/internal/article/new" class="btn btn-primary">Create your first article</a>
+  </div>
+  <% } else { %>
+  <div class="overflow-x-auto">
+    <table class="table table-zebra w-full">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Author</th>
+          <th>Status</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% articles.forEach(article => { %>
+        <tr>
+          <td>
+            <a href="/internal/article/<%= article.id %>/edit" class="font-medium hover:text-primary hover:underline"><%= article.title %></a>
+            <div class="text-sm text-base-content/60">/blog/<%= article.slug %></div>
+          </td>
+          <td><%= article.author || 'Unknown' %></td>
+          <td>
+            <% if (article.published) { %>
+            <span class="badge badge-primary badge-sm">Published</span>
+            <% } else { %>
+            <span class="badge badge-warning badge-sm">Draft</span>
+            <% } %>
+          </td>
+          <td class="text-sm">
+            <%= new Date(article.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+          </td>
+          <td>
+            <div class="flex items-center gap-2">
+              <button onclick="togglePublish(<%= article.id %>)" class="btn btn-ghost btn-xs" title="<%= article.published ? 'Unpublish' : 'Publish' %>">
+                <% if (article.published) { %>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path>
+                </svg>
+                <% } else { %>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                </svg>
+                <% } %>
+              </button>
+              <a href="/internal/article/<%= article.id %>/edit" class="btn btn-ghost btn-xs" title="Edit">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              </a>
+              <button data-id="<%= article.id %>" data-title="<%= article.title %>" onclick="deleteArticle(this)" class="btn btn-ghost btn-xs" title="Delete">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+  <% } %>
+
+  <% if (activeTab === 'tickets' && internal.role !== 'Moderator') { %>
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold">Support Tickets (<%= tickets.length %>)</h2>
+  </div>
+
+  <% if (tickets.length === 0) { %>
+  <div class="text-center py-12 bg-base-200 rounded-lg">
+    <p class="text-base-content/60">No support tickets yet</p>
+  </div>
+  <% } else { %>
+  <div class="space-y-4">
+    <% tickets.forEach(ticket => { %>
+    <div class="card bg-base-200">
+      <div class="card-body p-4">
+        <div class="flex items-start justify-between">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-2 flex-wrap">
+              <span class="font-semibold"><%= ticket.name %></span>
+              <span class="text-sm text-base-content/60">&lt;<%= ticket.email %>&gt;</span>
+              <% if (ticket.status === 'open') { %>
+              <span class="badge badge-error badge-sm">Open</span>
+              <% } else if (ticket.status === 'in_progress') { %>
+              <span class="badge badge-warning badge-sm">In Progress</span>
+              <% } else if (ticket.status === 'resolved') { %>
+              <span class="badge badge-primary badge-sm">Resolved</span>
+              <% } %>
+            </div>
+            <p class="text-sm whitespace-pre-wrap break-all"><%= ticket.message %></p>
+            <div class="text-xs text-base-content/50 mt-2">
+              <%= new Date(ticket.created_at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) %>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 ml-4">
+            <select onchange="updateTicketStatus(<%= ticket.id %>, this.value, this)" class="select select-bordered select-sm">
+              <option value="open" <%= ticket.status === 'open' ? 'selected' : '' %>>Open</option>
+              <option value="in_progress" <%= ticket.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
+              <option value="resolved" <%= ticket.status === 'resolved' ? 'selected' : '' %>>Resolved</option>
+            </select>
+            <button onclick="deleteTicket(<%= ticket.id %>)" class="btn btn-ghost btn-sm" title="Delete">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+  </div>
+  <% } %>
+  <% } %>
+
+  <% if (activeTab === 'customers' && internal.role !== 'Moderator') { %>
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="text-lg font-semibold">Customer Data (<%= customers.length %>)</h2>
+  </div>
+
+  <% if (customers.length === 0) { %>
+  <div class="text-center py-12 bg-base-200 rounded-lg">
+    <svg class="w-16 h-16 mx-auto text-base-content/30 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
+    </svg>
+    <p class="text-base-content/60">No customers registered</p>
+  </div>
+  <% } else { %>
+  <div class="overflow-x-auto">
+    <table class="table table-zebra w-full">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Name</th>
+          <th>Balance</th>
+          <th>Points</th>
+          <th>Location</th>
+          <th>Registered</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% customers.forEach(customer => { %>
+        <tr>
+          <td class="font-mono text-sm"><%= customer.id %></td>
+          <td><%= customer.username %></td>
+          <td><%= customer.name %></td>
+          <td class="text-primary font-medium" id="balance-<%= customer.id %>">$<%= Number(customer.balance).toFixed(2) %></td>
+          <td><%= customer.membership_points || 0 %></td>
+          <td class="text-sm text-base-content/70">
+            <% if (customer.shipping_city || customer.shipping_country) { %>
+            <%
+              const addressLines = [
+                customer.shipping_address,
+                [customer.shipping_city, customer.shipping_state, customer.shipping_postal].filter(Boolean).join(', '),
+                customer.shipping_country
+              ].filter(Boolean);
+            %>
+            <div class="tooltip tooltip-left" data-tip="<%= addressLines.join('\n') %>">
+              <span class="border-b border-dotted border-base-content/30"><%= [customer.shipping_city, customer.shipping_country].filter(Boolean).join(', ') %></span>
+            </div>
+            <% } else { %>
+            <span class="text-base-content/40">Not set</span>
+            <% } %>
+          </td>
+          <td class="text-sm">
+            <%= new Date(customer.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+          </td>
+          <td>
+            <button class="btn btn-primary btn-xs credit-btn" data-id="<%= customer.id %>" data-username="<%= customer.username %>">
+              Add Credit
+            </button>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+  <% } %>
+
+  <footer class="mt-12 pt-6 border-t border-base-300 text-center">
+    <p class="text-xs text-base-content/50">
+      MengskMart Internal Portal &copy; 2026
+    </p>
+  </footer>
+</main>
+
+<div id="toast-container" class="toast toast-end toast-bottom z-50"></div>
+
+<dialog id="credit-modal" class="modal">
+  <div class="modal-box">
+    <h3 class="font-bold text-lg mb-4">Add Store Credit</h3>
+    <p class="text-sm text-base-content/60 mb-4">Adding credit to: <span id="credit-username" class="font-medium"></span></p>
+    <form id="credit-form" method="POST" action="/internal/customer/add-credit">
+      <input type="hidden" name="csrf" id="csrf-token" value="<%= csrfToken %>">
+      <input type="hidden" name="username" id="credit-target-username" value="">
+      <div class="form-control mb-4">
+        <label class="label">
+          <span class="label-text">Amount ($)</span>
+        </label>
+        <input type="number" name="amount" id="credit-amount" class="input input-bordered" min="1" max="10000" step="0.01" required>
+      </div>
+      <div class="form-control mb-4">
+        <label class="label">
+          <span class="label-text">Reason</span>
+        </label>
+        <input type="text" name="reason" class="input input-bordered">
+      </div>
+      <div class="modal-action">
+        <button type="button" class="btn" onclick="closeCreditModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Credit</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop">
+    <button>close</button>
+  </form>
+</dialog>
+
+<script src="/js/theme.js"></script>
+<script src="/js/ui.js"></script>
+<script>
+const CSRF = document.getElementById('csrf-token').value;
+
+async function togglePublish(id) {
+  try {
+    const res = await fetch(`/api/articles/${id}/toggle-publish`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csrf: CSRF })
+    });
+    if (res.ok) {
+      location.reload();
+    } else {
+      showToast('Failed to toggle publish status', 'error');
+    }
+  } catch (err) {
+    showToast('Failed to toggle publish status', 'error');
+  }
+}
+
+async function deleteArticle(el) {
+  const { id } = el.dataset;
+
+  try {
+    const res = await fetch(`/api/articles/${id}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csrf: CSRF })
+    });
+    if (res.ok) {
+      location.reload();
+    } else {
+      showToast('Failed to delete article', 'error');
+    }
+  } catch (err) {
+    showToast('Failed to delete article', 'error');
+  }
+}
+
+async function updateTicketStatus(id, status, selectEl) {
+  const card = selectEl.closest('.card');
+  const badge = card.querySelector('.badge');
+  const prevStatus = badge ? { 'Open': 'open', 'In Progress': 'in_progress', 'Resolved': 'resolved' }[badge.textContent] : null;
+
+  try {
+    const res = await fetch(`/api/tickets/${id}/status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, csrf: CSRF })
+    });
+    if (res.ok) {
+      if (badge) {
+        badge.className = 'badge badge-sm ' + {
+          'open': 'badge-error',
+          'in_progress': 'badge-warning',
+          'resolved': 'badge-primary'
+        }[status];
+        badge.textContent = {
+          'open': 'Open',
+          'in_progress': 'In Progress',
+          'resolved': 'Resolved'
+        }[status];
+      }
+
+      const tabBadge = document.getElementById('open-tickets-badge');
+      if (tabBadge) {
+        let count = parseInt(tabBadge.textContent) || 0;
+        if (prevStatus === 'open' && status !== 'open') count--;
+        if (prevStatus !== 'open' && status === 'open') count++;
+        tabBadge.textContent = count;
+        tabBadge.classList.toggle('hidden', count === 0);
+      }
+    } else {
+      const data = await res.json().catch(() => ({}));
+      showToast(data.error || 'Failed to update ticket status', 'error');
+      selectEl.value = prevStatus || '';
+    }
+  } catch (err) {
+    showToast('Failed to update ticket status', 'error');
+    selectEl.value = prevStatus || '';
+  }
+}
+
+async function deleteTicket(id) {
+  try {
+    const res = await fetch(`/api/tickets/${id}`, {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ csrf: CSRF })
+    });
+    if (res.ok) {
+      location.reload();
+    } else {
+      const data = await res.json().catch(() => ({}));
+      showToast(data.error || 'Failed to delete ticket', 'error');
+    }
+  } catch (err) {
+    showToast('Failed to delete ticket', 'error');
+  }
+}
+
+let currentCustomerId = null;
+
+function openCreditModal(customerId, username) {
+  currentCustomerId = customerId;
+  document.getElementById('credit-username').textContent = username;
+  document.getElementById('credit-target-username').value = username;
+  document.getElementById('credit-amount').value = '';
+  document.getElementById('credit-modal').showModal();
+}
+
+document.querySelectorAll('.credit-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    openCreditModal(btn.dataset.id, btn.dataset.username);
+  });
+});
+
+function closeCreditModal() {
+  document.getElementById('credit-modal').close();
+  currentCustomerId = null;
+}
+
+document.getElementById('credit-form').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const form = e.target;
+  const username = document.getElementById('credit-target-username').value;
+  const amount = document.getElementById('credit-amount').value;
+  const reason = form.reason.value;
+  const csrfToken = document.getElementById('csrf-token').value;
+
+  try {
+    const res = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, amount: parseFloat(amount), reason, csrf: csrfToken })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      const balanceCell = document.getElementById(`balance-${currentCustomerId}`);
+      if (balanceCell) {
+        balanceCell.textContent = `$${data.newBalance.toFixed(2)}`;
+      }
+      closeCreditModal();
+      showToast(`Added $${parseFloat(amount).toFixed(2)} credit`, 'success');
+    } else {
+      showToast(data.error || 'Failed to add credit', 'error');
+    }
+  } catch (err) {
+    showToast('Failed to add credit', 'error');
+  }
+});
+
+<% if (actionToast === 'success') { %>
+showToast('Action successful', 'success');
+<% } %>
+</script>
+</body>
+</html>

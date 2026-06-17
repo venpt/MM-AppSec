@@ -1,0 +1,19 @@
+<%- include('../partials/head', { title: 'Application Submitted - MengskMart' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-xl mx-auto px-4 py-24 text-center">
+      <h1 class="text-2xl font-bold mb-4">Thank you for applying to MengskMart</h1>
+      <script>
+        var name = new URLSearchParams(location.search).get('name');
+        if (name) document.write('<p class="text-lg font-medium mb-2">Good luck, ' + name + '!</p>');
+      </script>
+      <p class="text-base-content/60">Redirecting in <span id="countdown" data-redirect="/careers">3</span> seconds...</p>
+    </main>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <script>redirectCountdown();</script>
+</body>
+</html>

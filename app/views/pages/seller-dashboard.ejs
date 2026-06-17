@@ -1,0 +1,259 @@
+<%- include('../partials/head', { title: 'Seller Dashboard - MengskMart' }) %>
+    <header class="bg-base-200 border-b border-base-content/10">
+      <nav class="max-w-7xl mx-auto px-4 py-3">
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-2">
+            <a href="/" class="text-xl font-bold text-primary">MengskMart</a>
+            <span class="badge badge-primary badge-sm">Seller Portal</span>
+          </div>
+          <div class="flex items-center gap-2 ml-auto">
+            <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle" onclick="toggleTheme()">
+              <svg id="sun-icon" class="size-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+              </svg>
+              <svg id="moon-icon" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+              </svg>
+            </button>
+
+            <div class="relative">
+              <button class="btn btn-ghost btn-sm" onclick="toggleLoginDropdown()">
+                <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                </svg>
+                <span class="hidden sm:inline"><%= seller.merchant_key %></span>
+                <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                </svg>
+              </button>
+
+              <div id="login-dropdown" class="absolute right-0 mt-2 w-40 bg-base-100 border border-base-300 rounded-lg shadow-lg p-2 z-50 hidden">
+                <p class="text-xs text-base-content/60 px-2 py-1">Signed in as seller</p>
+                <div class="border-b border-base-300 my-1"></div>
+                <a href="/seller/dashboard" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Dashboard</a>
+                <a href="/tracking" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Track Shipment</a>
+                <a href="/support" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Support</a>
+                <a href="/blog" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Blog</a>
+                <a href="/careers" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Careers</a>
+                <a href="/about" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">About</a>
+                <a href="/logout" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl font-bold">Dashboard</h1>
+          <p class="text-sm text-base-content/60">Manage your products and view sales</p>
+        </div>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error mb-6"><%= error %></div>
+      <% } %>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert bg-primary text-primary-content mb-6"><%= success %></div>
+      <% } %>
+
+      <% if (seller.is_trial) { %>
+      <div class="alert alert-warning mb-6">
+        <svg class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span><strong>Trial Account:</strong> Your products are only visible to you, not to customers.</span>
+      </div>
+      <% } %>
+
+      <div class="border-b border-base-300 mb-6">
+        <div class="flex gap-0">
+          <button id="tab-btn-products" onclick="showSellerTab('products')" class="px-4 py-2 text-sm font-medium border-b-2 border-primary text-primary">
+            Products
+          </button>
+          <button id="tab-btn-sales" onclick="showSellerTab('sales')" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-base-content/60">
+            Sales History
+          </button>
+        </div>
+      </div>
+
+      <div id="tab-products" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1">
+          <div class="card bg-base-200">
+            <div class="card-body">
+              <h2 class="card-title text-lg">Add New Product</h2>
+
+              <form action="/seller/product" method="POST" enctype="multipart/form-data" class="space-y-4">
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">Product Name</span>
+                  </label>
+                  <input type="text" name="name" placeholder="Enter product name" class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">Description</span>
+                  </label>
+                  <textarea name="description" placeholder="Enter product description" class="textarea textarea-bordered w-full resize-none" rows="3"></textarea>
+                </div>
+
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">Price ($)</span>
+                  </label>
+                  <input type="number" name="price" min="0" step="1.00" placeholder="0.00" class="input input-bordered w-full" required>
+                </div>
+
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">Product Image</span>
+                  </label>
+                  <input type="file" name="image" accept="image/*" class="file-input file-input-bordered file-input-primary w-full" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">
+                  <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  Add Product
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <div class="card bg-base-200">
+            <div class="card-body">
+              <h2 class="card-title text-lg">All Products (<%= products.length %>)</h2>
+
+              <% if (products.length === 0) { %>
+              <div class="text-center py-8 text-base-content/60">
+                <p>No products yet. Add your first product!</p>
+              </div>
+              <% } else { %>
+              <div class="overflow-x-auto">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th>Price</th>
+                      <th>Created</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% products.forEach(function(product) { %>
+                    <tr>
+                      <td>
+                        <div class="flex items-center gap-3">
+                          <div class="avatar">
+                            <div class="mask mask-squircle size-10">
+                              <img src="/assets?file=/images/<%= product.image %>" alt="<%= product.name %>">
+                            </div>
+                          </div>
+                          <div>
+                            <div class="font-medium text-sm"><%= product.name %></div>
+                            <div class="text-xs text-base-content/60 truncate max-w-[200px]"><%= product.description || 'No description' %></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="font-medium">$<%= Number(product.price).toFixed(2) %></td>
+                      <td class="text-xs text-base-content/60">
+                        <%= new Date(product.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) %>
+                      </td>
+                      <td>
+                        <button onclick="deleteProduct(<%= product.id %>)" class="btn btn-ghost btn-xs text-red-500">
+                          <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                          </svg>
+                        </button>
+                      </td>
+                    </tr>
+                    <% }); %>
+                  </tbody>
+                </table>
+              </div>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-sales" class="hidden">
+        <div class="card bg-base-200">
+          <div class="card-body">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="card-title text-lg">Sales History</h2>
+              <% if (sales.length > 0) { %>
+              <form action="/seller/dashboard" method="GET">
+                <select name="sort" class="select select-bordered select-sm" onchange="this.form.submit()">
+                  <script>
+                    var sort = new URLSearchParams(location.search).get('sort') || 'date-desc';
+                    var labels = {'date-desc':'Date: Newest','date-asc':'Date: Oldest','amount-desc':'Amount: High to Low','amount-asc':'Amount: Low to High'};
+                    document.write('<option value="'+sort+'" selected>'+(labels[sort]||sort)+'</option>');
+                    for (var k in labels) { if (k !== sort) document.write('<option value="'+k+'">'+labels[k]+'</option>'); }
+                  </script>
+                </select>
+              </form>
+              <% } %>
+            </div>
+
+            <% if (sales.length === 0) { %>
+            <div class="text-center py-8 text-base-content/60">
+              <p>Sales will appear here when customers purchase your products.</p>
+            </div>
+            <% } else { %>
+            <div class="overflow-x-auto">
+              <table class="table table-sm">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Customer</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% sales.forEach(function(sale) { %>
+                  <tr>
+                    <td class="font-medium text-sm max-w-[25ch] truncate"><%= sale.product_name %></td>
+                    <td class="text-sm text-base-content/70 max-w-[25ch] truncate"><%= sale.customer_name %></td>
+                    <td>$<%= Number(sale.price).toFixed(2) %></td>
+                    <td><%= sale.quantity %></td>
+                    <td class="font-medium text-primary">$<%= (Number(sale.price) * sale.quantity).toFixed(2) %></td>
+                    <td class="text-xs text-base-content/60">
+                      <%= new Date(sale.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %>
+                    </td>
+                  </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <footer class="mt-12 pt-6 border-t border-base-300 text-center">
+        <p class="text-xs text-base-content/50">
+          MengskMart Seller Portal &copy; 2026
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/ui.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get('sort')) showSellerTab('sales');
+  </script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

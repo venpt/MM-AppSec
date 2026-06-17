@@ -1,0 +1,89 @@
+<%- include('../partials/head', { title: 'Products - MengskMart' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-7xl mx-auto px-4 py-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 class="text-2xl font-bold">Products</h1>
+          <p class="text-sm text-base-content/60">
+            <%= products.length %> item<%= products.length !== 1 ? 's' : '' %> available
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <form action="/" method="GET" class="flex items-center gap-3">
+            <% if (searchQuery) { %>
+            <input type="hidden" name="q" value="<%= searchQuery %>">
+            <% } %>
+            <select
+              name="sort"
+              class="select select-bordered select-sm"
+              onchange="this.form.submit()"
+            >
+              <option value="newest" <%= sortBy === 'newest' ? 'selected' : '' %>>Newest first</option>
+              <option value="price-low" <%= sortBy === 'price-low' ? 'selected' : '' %>>Price: Low to High</option>
+              <option value="price-high" <%= sortBy === 'price-high' ? 'selected' : '' %>>Price: High to Low</option>
+              <option value="name" <%= sortBy === 'name' ? 'selected' : '' %>>Name A-Z</option>
+            </select>
+          </form>
+
+        </div>
+      </div>
+
+      <% if (searchQuery) { %>
+      <div class="bg-base-200 rounded-lg px-4 py-2 mb-6 text-sm">
+        Searching for "<span class="font-medium"><%- searchQuery %></span>"
+      </div>
+      <% } %>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error mb-6"><%= error %></div>
+      <% } %>
+
+      <% if (products.length === 0) { %>
+      <div class="flex flex-col justify-center items-center h-80 space-y-4">
+        <div class="bg-base-200 rounded-full p-5">
+          <% if (searchQuery) { %>
+          <svg class="size-10 text-base-content/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          <% } else { %>
+          <svg class="size-10 text-base-content/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+          </svg>
+          <% } %>
+        </div>
+        <div class="text-center space-y-1">
+          <h3 class="text-lg font-medium"><%= searchQuery ? 'No results found' : 'No products yet' %></h3>
+          <p class="text-sm text-base-content/60 max-w-xs">
+            <%= searchQuery ? `We couldn't find anything matching "${searchQuery}"` : 'Get started by adding your first product' %>
+          </p>
+        </div>
+      </div>
+      <% } else { %>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+        <% products.forEach(function(product) { %>
+        <%- include('../partials/product-card', { product: product }) %>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <footer class="mt-12 pt-6 border-t border-base-300 text-center">
+        <p class="text-xs text-base-content/50">
+          MengskMart &copy; 2026 &middot; Low prices? I'll give you low prices.
+        </p>
+      </footer>
+    </main>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script>
+    window.currentCustomer = <%- safeJSON(customer) %>;
+  </script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

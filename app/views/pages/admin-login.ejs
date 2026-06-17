@@ -1,0 +1,34 @@
+<%- include('../partials/head', { title: 'Admin Portal - MengskMart' }) %>
+    <%- include('../partials/header', { searchQuery: undefined }) %>
+
+    <main class="max-w-md mx-auto px-4 py-12">
+      <a href="/" class="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-primary mb-6">
+        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to store
+      </a>
+
+      <div class="text-center">
+        <h1 class="text-2xl font-bold mb-2">Admin Portal</h1>
+        <p class="text-base-content/60 mb-6">Under Construction</p>
+
+        <div class="bg-base-200 rounded-lg p-6 text-left">
+          <p class="text-sm text-base-content/70 mb-4">
+            The new admin login system is currently being developed.
+          </p>
+          <p class="text-sm text-base-content/70">
+            Administrators can access the <a href="/admin/dashboard" class="text-primary hover:underline">dashboard</a> using the internal adminToken.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+</body>
+</html>

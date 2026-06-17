@@ -1,0 +1,61 @@
+<%- include('../partials/head', { title: 'Apply - MengskMart Careers' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-xl mx-auto px-4 py-12">
+      <div class="mb-8">
+        <a href="/careers" class="text-sm text-base-content/60 hover:text-primary">&larr; Back to Careers</a>
+      </div>
+
+      <div class="mb-8">
+        <h1 class="text-2xl font-bold mb-1"><%= job %></h1>
+        <p class="text-base-content/60"><%= location %></p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error mb-6"><%= error %></div>
+      <% } %>
+
+      <form action="/careers/apply" method="POST" enctype="multipart/form-data" class="space-y-4">
+        <input type="hidden" name="job" value="<%= job %>">
+        <input type="hidden" name="location" value="<%= location %>">
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Full Name</span>
+          </label>
+          <input type="text" name="name" class="input input-bordered w-full" required>
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Email</span>
+          </label>
+          <input type="email" name="email" class="input input-bordered w-full" required>
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Resume (PDF only, max 2MB)</span>
+          </label>
+          <input type="file" name="resume" accept=".pdf,application/pdf" class="file-input file-input-bordered file-input-primary w-full" required>
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Why are you interested in this role?</span>
+          </label>
+          <textarea name="cover" class="textarea textarea-bordered w-full resize-none" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full">Submit Application</button>
+      </form>
+
+    </main>
+  </div>
+
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

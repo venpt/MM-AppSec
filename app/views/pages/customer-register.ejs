@@ -1,0 +1,105 @@
+<%- include('../partials/head', { title: 'Create Account - MengskMart' }) %>
+    <%- include('../partials/header', { searchQuery: undefined }) %>
+
+    <main class="max-w-md mx-auto px-4 py-12">
+      <a href="/" class="inline-flex items-center gap-1 text-sm text-base-content/60 hover:text-primary mb-6">
+        <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        Back to store
+      </a>
+
+      <% if (success) { %>
+      <div class="text-center py-8 space-y-6">
+        <div class="space-y-2">
+          <h2 class="text-2xl font-bold">Welcome <%= username %>!</h2>
+          <p class="text-base-content/60">You can now log in if the username was available.</p>
+        </div>
+        <a href="/customer/login" class="btn btn-primary w-full">
+          Go to Login
+        </a>
+      </div>
+      <% } else { %>
+      <h1 class="text-2xl font-bold mb-2">Create Account</h1>
+      <p class="text-base-content/60 mb-6">Sign up to start shopping.</p>
+
+      <% if (error) { %>
+      <div class="alert alert-error mb-4 text-sm">
+        <%= error %>
+      </div>
+      <% } %>
+
+      <form class="space-y-4" action="/customer/register" method="POST">
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Full Name</span>
+          </label>
+          <input
+            type="text"
+            name="name"
+            class="input input-bordered"
+            required
+          >
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Username</span>
+          </label>
+          <input
+            type="text"
+            name="username"
+            class="input input-bordered"
+            required
+          >
+        </div>
+
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Password</span>
+          </label>
+          <input
+            type="password"
+            name="password"
+            class="input input-bordered"
+            required
+          >
+        </div>
+
+        <% if (typeof captchaQuestion !== 'undefined') { %>
+        <div class="form-control">
+          <label class="label">
+            <span class="label-text">Security Check -  What is <%= captchaQuestion %>?</span>
+          </label>
+          <input
+            type="text"
+            name="captcha"
+            class="input input-bordered"
+            placeholder="Enter answer"
+            required
+            autocomplete="off"
+          >
+        </div>
+        <% } %>
+
+        <button type="submit" class="btn btn-primary w-full">Sign Up</button>
+      </form>
+
+      <p class="text-center text-sm text-base-content/60 mt-6">
+        Already have an account? <a href="/customer/login" class="link link-primary">Sign in</a>
+      </p>
+      <% } %>
+    </main>
+
+    <%- include('../partials/modals') %>
+  </div>
+
+  <script>
+    window.currentCustomer = <%- safeJSON(customer) %>;
+  </script>
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>

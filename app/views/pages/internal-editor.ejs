@@ -1,0 +1,139 @@
+<%- include('../partials/head', { title: (article && article.id ? 'Edit Article' : 'New Article') + ' - MengskMart' }) %>
+
+<header class="bg-base-200 border-b border-base-content/10">
+  <nav class="max-w-7xl mx-auto px-4 py-3">
+    <div class="flex items-center gap-6">
+      <div class="flex items-center gap-2">
+        <a href="/" class="text-xl font-bold text-primary">MengskMart</a>
+        <span class="badge badge-primary badge-sm">Internal Portal</span>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        <button id="theme-toggle" class="btn btn-ghost btn-sm btn-circle" onclick="toggleTheme()">
+          <svg id="sun-icon" class="size-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+          </svg>
+          <svg id="moon-icon" class="size-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+        </button>
+
+        <div class="relative">
+          <button class="btn btn-ghost btn-sm" onclick="toggleLoginDropdown()">
+            <svg class="size-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+            </svg>
+            <span class="hidden sm:inline"><%= internal.display_name || internal.username %></span>
+            <svg class="size-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div id="login-dropdown" class="absolute right-0 mt-2 w-40 bg-base-100 border border-base-300 rounded-lg shadow-lg p-2 z-50 hidden">
+            <p class="text-xs text-base-content/60 px-2 py-1">Signed in as <%= internal.role %></p>
+            <div class="border-b border-base-300 my-1"></div>
+            <a href="/internal/logout" class="block px-3 py-2 hover:bg-base-200 rounded-md text-sm">Logout</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main class="max-w-4xl mx-auto px-4 py-8">
+  <div class="flex items-center gap-4 mb-8">
+    <a href="/internal/dashboard?tab=articles" class="btn btn-ghost btn-sm btn-circle">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+    </a>
+    <h1 class="text-3xl font-bold">
+      <% if (article && article.id) { %>
+      Edit Article
+      <% } else { %>
+      New Article
+      <% } %>
+    </h1>
+  </div>
+
+  <% if (error) { %>
+  <div class="alert alert-error mb-6">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+    </svg>
+    <span><%= error %></span>
+  </div>
+  <% } %>
+
+  <form method="POST" action="<%= article && article.id ? `/internal/article/${article.id}` : '/internal/article' %>" class="space-y-6">
+    <input type="hidden" name="csrf" value="<%= csrfToken %>">
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text font-medium">Title</span>
+      </label>
+      <input
+        type="text"
+        name="title"
+        value="<%= article ? article.title : '' %>"
+        placeholder="Enter article title"
+        class="input input-bordered w-full"
+        required
+      >
+    </div>
+
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text font-medium">Summary</span>
+      </label>
+      <input
+        type="text"
+        name="summary"
+        value="<%= article ? (article.summary || '') : '' %>"
+        placeholder="Summary for blog listings"
+        class="input input-bordered w-full"
+      >
+    </div>
+
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text font-medium">Content</span>
+      </label>
+      <textarea
+        name="content"
+        placeholder="Write your content here"
+        class="textarea textarea-bordered w-full h-96 font-mono text-sm"
+        required
+      ><%= article ? article.content : '' %></textarea>
+    </div>
+
+    <div class="form-control">
+      <label class="label cursor-pointer justify-start gap-4">
+        <input
+          type="checkbox"
+          name="published"
+          class="checkbox checkbox-primary"
+          <%= (article && article.published) ? 'checked' : '' %>
+        >
+        <div>
+          <span class="label-text font-medium">Publish immediately</span>
+          <p class="text-sm text-base-content/60">If unchecked, article will be saved as draft</p>
+        </div>
+      </label>
+    </div>
+
+    <div class="flex items-center gap-4 pt-4">
+      <button type="submit" class="btn btn-primary">
+        <% if (article && article.id) { %>
+        Update Article
+        <% } else { %>
+        Create Article
+        <% } %>
+      </button>
+      <a href="/internal/dashboard?tab=articles" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</main>
+
+<script src="/js/theme.js"></script>
+<script src="/js/ui.js"></script>
+</body>
+</html>

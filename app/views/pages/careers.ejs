@@ -1,0 +1,157 @@
+<%- include('../partials/head', { title: 'Careers - MengskMart' }) %>
+    <%- include('../partials/header') %>
+
+    <main class="max-w-4xl mx-auto px-4 py-12">
+      <div class="text-center mb-10">
+        <h1 class="text-3xl font-bold mb-3">Careers</h1>
+        <p class="text-base-content/70">Open positions across the galaxy</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mb-8 justify-center">
+        <label class="cursor-pointer">
+          <input type="checkbox" class="hidden" data-planet="all" checked>
+          <span class="badge badge-outline px-3 py-2 filter-badge filter-badge-active">All</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" class="hidden planet-filter" data-planet="korhal" checked>
+          <span class="badge badge-outline px-3 py-2 filter-badge filter-badge-active">Korhal</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" class="hidden planet-filter" data-planet="mar-sara" checked>
+          <span class="badge badge-outline px-3 py-2 filter-badge filter-badge-active">Mar Sara</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" class="hidden planet-filter" data-planet="zerus" checked>
+          <span class="badge badge-outline px-3 py-2 filter-badge filter-badge-active">Zerus</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" class="hidden planet-filter" data-planet="tarsonis" checked>
+          <span class="badge badge-outline px-3 py-2 filter-badge filter-badge-active">Tarsonis</span>
+        </label>
+        <label class="cursor-pointer">
+          <input type="checkbox" class="hidden planet-filter" data-planet="braxis" checked>
+          <span class="badge badge-outline px-3 py-2 filter-badge filter-badge-active">Braxis</span>
+        </label>
+      </div>
+
+      <div id="job-listings" class="space-y-3">
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="korhal">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Senior Software Engineer</h3>
+              <p class="text-sm text-base-content/60">Engineering &bull; Full-time &bull; Korhal</p>
+              <p class="text-sm text-base-content/70 mt-2">Build and scale our core marketplace platform serving millions across the sector.</p>
+            </div>
+            <a href="/careers/apply?job=Senior%20Software%20Engineer&loc=Korhal" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="korhal">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Product Manager</h3>
+              <p class="text-sm text-base-content/60">Product &bull; Full-time &bull; Korhal</p>
+              <p class="text-sm text-base-content/70 mt-2">Define product strategy and roadmap for our seller tools and buyer experience.</p>
+            </div>
+            <a href="/careers/apply?job=Product%20Manager&loc=Korhal" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="mar-sara">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Warehouse Operations Manager</h3>
+              <p class="text-sm text-base-content/60">Operations &bull; Full-time &bull; Mar Sara</p>
+              <p class="text-sm text-base-content/70 mt-2">Oversee daily operations at our largest distribution hub. Lead a team of 50+ staff.</p>
+            </div>
+            <a href="/careers/apply?job=Warehouse%20Operations%20Manager&loc=Mar%20Sara" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="mar-sara">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Logistics Coordinator</h3>
+              <p class="text-sm text-base-content/60">Operations &bull; Full-time &bull; Mar Sara</p>
+              <p class="text-sm text-base-content/70 mt-2">Coordinate interplanetary shipments and manage carrier relationships.</p>
+            </div>
+            <a href="/careers/apply?job=Logistics%20Coordinator&loc=Mar%20Sara" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="zerus">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Field Operations Specialist</h3>
+              <p class="text-sm text-base-content/60">Operations &bull; Contract &bull; Zerus</p>
+              <p class="text-sm text-base-content/70 mt-2">Maintain operations at our remote outpost. Hazard pay included.</p>
+            </div>
+            <a href="/careers/apply?job=Field%20Operations%20Specialist&loc=Zerus" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="zerus">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Tyrant</h3>
+              <p class="text-sm text-base-content/60">Leadership &bull; Full-time &bull; Zerus</p>
+              <p class="text-sm text-base-content/70 mt-2">Must demonstrate absolute dominance via flawless bug management.</p>
+            </div>
+            <a href="/careers/apply?job=Tyrant&loc=Zerus" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="tarsonis">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Security Engineer</h3>
+              <p class="text-sm text-base-content/60">Security &bull; Full-time &bull; Tarsonis</p>
+              <p class="text-sm text-base-content/70 mt-2">Protect our platform and customer data. Conduct audits and respond to incidents.</p>
+            </div>
+            <a href="/careers/apply?job=Security%20Engineer&loc=Tarsonis" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="tarsonis">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Data Scientist</h3>
+              <p class="text-sm text-base-content/60">Data &bull; Full-time &bull; Tarsonis</p>
+              <p class="text-sm text-base-content/70 mt-2">Build ML models to improve search, recommendations, and fraud detection.</p>
+            </div>
+            <a href="/careers/apply?job=Data%20Scientist&loc=Tarsonis" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div class="job-card p-4 border border-base-300 rounded-lg hover:border-primary/50 transition-colors" data-planet="braxis">
+          <div class="flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-semibold">Cold Storage Supervisor</h3>
+              <p class="text-sm text-base-content/60">Operations &bull; Full-time &bull; Braxis</p>
+              <p class="text-sm text-base-content/70 mt-2">Manage frozen goods storage at our arctic facility. Cold weather gear provided.</p>
+            </div>
+            <a href="/careers/apply?job=Cold%20Storage%20Supervisor&loc=Braxis" class="btn btn-primary btn-sm shrink-0">Apply</a>
+          </div>
+        </div>
+
+        <div id="no-jobs-message" class="text-center py-8 text-base-content/60 hidden">
+          No jobs match your filters.
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <style>
+    .filter-badge { opacity: 0.5; }
+    .filter-badge-active { opacity: 1; background: oklch(var(--p) / 0.1); border-color: oklch(var(--p)); }
+  </style>
+  <script src="/js/theme.js"></script>
+  <script src="/js/cart.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/careers.js"></script>
+  <%- include('../partials/chat-widget') %>
+</body>
+</html>
