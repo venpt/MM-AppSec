@@ -2,7 +2,7 @@
 
 A vulnerable e-commerce web app built to function as an application security training ground. It mirrors a real online store with customer accounts, seller and admin dashboards, product catalog, cart/checkout, blog, support chat, and file uploads.
 
-Under the hood it hides a set of web vulnerabilities to find which can range from straight forward reflected XSS, all the way up to multi-step exploit chains like postMessage type confusion that escalates into 2-click session hijacking.
+Under the hood it hides a set of web vulnerabilities to find which can range from straight forward reflected XSS, all the way up to multi-step exploit chains like postMessage type confusion that escalates into 2-click session hijacking, or stored client-side path traversals leveraging state changing functionality in the application.
 
 Tech stack: Node / Express, EJS, PostgreSQL, Docker Compose (app + DB + sandboxed file server).
 
@@ -11,6 +11,8 @@ Tech stack: Node / Express, EJS, PostgreSQL, Docker Compose (app + DB + sandboxe
 git clone https://github.com/venpt/MM-AppSec.git
 cd MM-AppSec
 docker compose up --build
+
+browser: http://localhost
 ```
 
 Enjoy~
