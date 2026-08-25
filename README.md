@@ -16,6 +16,6 @@ browser: http://localhost
 ```
 
 #### Solutions / List of Vulnerabilities
-An overview of all the vulnerabilities, including their respective reproduction flows, can be found in the solution folder. Note that this file was primarily created for myself as the application grew, so the level of detail and quality may vary. =)
+An overview of all the vulnerabilities, including their reproduction flows, can be found in the solution folder. Note that this file was primarily created for myself as the application grew, so the level of detail and quality may vary. =)
 
 Enjoy~
