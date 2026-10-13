@@ -1,4 +1,7 @@
 ### MengskMart
+All the vulnerabilities, including their reproduction flows, can be found in the solution folder. Note that this file was primarily created for myself as the application grew, so the level of detail and quality may vary. =)
+
+---
 
 A vulnerable e-commerce web app built to function as an application security training ground. It mirrors a real online store with customer accounts, seller and admin dashboards, product catalog, cart/checkout, blog, support chat, and file uploads.
 
@@ -14,8 +17,5 @@ docker compose up --build
 
 browser: http://localhost
 ```
-
-#### Solutions / List of Vulnerabilities
-An overview of all the vulnerabilities, including their reproduction flows, can be found in the solution folder. Note that this file was primarily created for myself as the application grew, so the level of detail and quality may vary. =)
 
 Enjoy~
